@@ -90,6 +90,6 @@ npm run benchmark
 ### Current Status
 
 - [x] Project setup based on typescript-library template
-- [ ] Phase 1: Basic B+ tree implementation
+- [x] Phase 1: Basic B+ tree implementation (`BPlusTree`, `AsyncBPlusTree`, `InMemoryDatabase`, `AsyncInMemoryDatabase`, `IndexedDbOrderedKeyValueStorage`)
 - [ ] Phase 2: Aggregation functionality
 - [ ] Phase 3: Advanced tree operations

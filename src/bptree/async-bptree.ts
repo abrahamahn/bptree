@@ -18,6 +18,7 @@ import {
 	createRootInternalNode,
 	finalizeRangeResults,
 	findChildIndex,
+	findLeafValue,
 	insertIntoInternalNode,
 	mergeWithLeftSiblingNode,
 	mergeWithRightSiblingNode,
@@ -101,8 +102,7 @@ export class AsyncBPlusTree implements AsyncOrderedKeyValueApi<string, string> {
 		if (!nodeStr) return undefined
 
 		const node = JSON.parse(nodeStr) as LeafNode
-		const index = node.keys.indexOf(key)
-		return index !== -1 ? node.values[index] : undefined
+		return findLeafValue(node, key)
 	}
 
 	async list(
@@ -111,7 +111,7 @@ export class AsyncBPlusTree implements AsyncOrderedKeyValueApi<string, string> {
 		if (!this.initialized) await this.init()
 
 		const results: { key: string; value: string }[] = []
-		let current = await this.findLeaf(args.gte || args.gt || "")
+		let current = await this.findLeaf(args.gte ?? args.gt ?? "")
 
 		while (current && current !== "") {
 			const nodeStr = await this.store.get(current)

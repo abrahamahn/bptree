@@ -18,6 +18,7 @@ import {
 	createRootInternalNode,
 	finalizeRangeResults,
 	findChildIndex,
+	findLeafValue,
 	insertIntoInternalNode,
 	mergeWithLeftSiblingNode,
 	mergeWithRightSiblingNode,
@@ -99,15 +100,14 @@ export class BPlusTree implements OrderedKeyValueApi<string, string> {
 
 		const leafNode = this.findLeaf(key)
 		const node = this.readNode<LeafNode>(leafNode)
-		const index = node.keys.indexOf(key)
-		return index !== -1 ? node.values[index] : undefined
+		return findLeafValue(node, key)
 	}
 
 	list(args: ListArgs<string> = {}): { key: string; value: string }[] {
 		if (!this.initialized) this.init()
 
 		const results: { key: string; value: string }[] = []
-		let current = this.findLeaf(args.gte || args.gt || "")
+		let current = this.findLeaf(args.gte ?? args.gt ?? "")
 
 		while (current && current !== "") {
 			const node = this.readNode<LeafNode>(current)

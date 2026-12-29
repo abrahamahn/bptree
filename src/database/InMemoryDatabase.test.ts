@@ -130,6 +130,17 @@ describe('InMemoryDatabase', () => {
             expect(result[0].key).to.equal('c');
             expect(result[2].key).to.equal('e');
         });
+
+        it('should handle offset combined with limit and zero limit', () => {
+            const page = db.list({ offset: 1, limit: 2 });
+            expect(page.map((item) => item.key)).to.deep.equal(['b', 'c']);
+
+            const pageBeyondLimit = db.list({ offset: 3, limit: 2 });
+            expect(pageBeyondLimit.map((item) => item.key)).to.deep.equal(['d', 'e']);
+
+            const empty = db.list({ limit: 0 });
+            expect(empty).to.deep.equal([]);
+        });
         
         it('should handle combined options', () => {
             // Recreate the test data to ensure we have a clean state

@@ -53,15 +53,20 @@ export class IndexedDbOrderedKeyValueStorage<V = any>
 			}
 		}
 
+		if (args.limit !== undefined && args.limit <= 0) {
+			await tx.done
+			return []
+		}
+
 		let range: IDBKeyRange | null
-		if (end) {
-			if (start) {
+		if (end !== undefined) {
+			if (start !== undefined) {
 				range = IDBKeyRange.bound(start, end, startOpen, endOpen)
 			} else {
 				range = IDBKeyRange.upperBound(end, endOpen)
 			}
 		} else {
-			if (start) {
+			if (start !== undefined) {
 				range = IDBKeyRange.lowerBound(start, startOpen)
 			} else {
 				range = null
@@ -70,7 +75,7 @@ export class IndexedDbOrderedKeyValueStorage<V = any>
 
 		const direction: IDBCursorDirection = args?.reverse ? "prev" : "next"
 
-		const limit = args?.limit || Infinity
+		const limit = args.limit ?? Infinity
 		let results: { key: string; value: V }[] = []
 		for await (const cursor of index.iterate(range, direction)) {
 			results.push({ key: cursor.key, value: cursor.value })

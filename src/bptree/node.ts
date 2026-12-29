@@ -30,8 +30,11 @@ export type TreeMetadata = {
 	height: number
 }
 
+let nextNodeSeq = 0
+
 export function createNodeId(prefix: string): string {
-	return prefix + Date.now() + Math.random().toString(36).substring(2, 10)
+	nextNodeSeq = (nextNodeSeq + 1) >>> 0
+	return `${prefix}${Date.now()}_${nextNodeSeq.toString(36)}_${Math.random().toString(36).substring(2, 10)}`
 }
 
 export function isLeafNode(node: TreeNode): node is LeafNode {
@@ -101,13 +104,20 @@ export function upsertLeafEntry(
 	return true
 }
 
+export function findLeafValue(node: LeafNode, key: string): string | undefined {
+	const index = findInsertIndex(node.keys, key)
+	return index < node.keys.length && node.keys[index] === key
+		? node.values[index]
+		: undefined
+}
+
 /**
  * Removes a key-value pair from a leaf node.
  * Returns true if the key was found and removed, or false otherwise.
  */
 export function removeLeafEntry(node: LeafNode, key: string): boolean {
-	const index = node.keys.indexOf(key)
-	if (index === -1) return false
+	const index = findInsertIndex(node.keys, key)
+	if (index >= node.keys.length || node.keys[index] !== key) return false
 	node.keys.splice(index, 1)
 	node.values.splice(index, 1)
 	return true
@@ -256,11 +266,16 @@ export function collectLeafRangePage(
 	args: ListArgs<string>,
 	results: { key: string; value: string }[]
 ): boolean {
-	const startIndex = args.gt
-		? node.keys.findIndex((k) => k > args.gt!)
-		: args.gte
-			? node.keys.findIndex((k) => k >= args.gte!)
-			: 0
+	if (!args.reverse && !args.offset && args.limit !== undefined && args.limit <= 0) {
+		return false
+	}
+
+	const startIndex =
+		args.gt !== undefined
+			? node.keys.findIndex((k) => k > args.gt!)
+			: args.gte !== undefined
+				? node.keys.findIndex((k) => k >= args.gte!)
+				: 0
 
 	if (startIndex === -1) {
 		return true
@@ -268,14 +283,14 @@ export function collectLeafRangePage(
 
 	for (let i = startIndex; i < node.keys.length; i++) {
 		const key = node.keys[i]
-		if (args.lt && key >= args.lt) return false
-		if (args.lte && key > args.lte) return false
+		if (args.lt !== undefined && key >= args.lt) return false
+		if (args.lte !== undefined && key > args.lte) return false
 
 		results.push({ key, value: node.values[i] })
 		if (
 			!args.reverse &&
 			!args.offset &&
-			args.limit &&
+			args.limit !== undefined &&
 			results.length >= args.limit
 		) {
 			return false
@@ -296,7 +311,7 @@ export function finalizeRangeResults(
 		results.splice(0, args.offset)
 	}
 	if (args.limit !== undefined) {
-		results.splice(args.limit)
+		results.splice(Math.max(0, args.limit))
 	}
 	return results
 }

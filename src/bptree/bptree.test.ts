@@ -164,6 +164,14 @@ describe("BPlusTree with InMemoryDatabase", () => {
             expect(result[0].key).to.equal("e");
             expect(result[1].key).to.equal("d");
         });
+
+        it("should handle empty-string bounds, offset + limit, and zero limit", () => {
+            bPlusTree.set("", "empty");
+            expect(bPlusTree.list({ gt: "", limit: 2 }).map((e) => e.key)).to.deep.equal(["a", "b"]);
+            expect(bPlusTree.list({ lte: "" }).map((e) => e.key)).to.deep.equal([""]);
+            expect(bPlusTree.list({ offset: 2, limit: 2 }).map((e) => e.key)).to.deep.equal(["b", "c"]);
+            expect(bPlusTree.list({ limit: 0 })).to.deep.equal([]);
+        });
     });
     
     describe("Tree structure operations", () => {

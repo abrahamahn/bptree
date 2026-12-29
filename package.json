@@ -31,5 +31,9 @@
 		"@ccorcos/ordered-array": "^0.0.4",
 		"chai": "^6.3.0",
 		"idb": "^8.0.4"
+	},
+	"overrides": {
+		"glob": ">=14.0.6",
+		"minimatch": ">=11.0.10"
 	}
 }

@@ -68,8 +68,8 @@ export class InMemoryDatabase<K = any, V = any> implements OrderedKeyValueApi<K,
 
 		const result = this.data.slice(startIndex, endIndex)
 		if (args.reverse) result.reverse()
-		if (args.offset) result.splice(0, args.offset)
-		if (args.limit) result.splice(args.limit - (args.offset || 0), result.length)
+		if (args.offset && args.offset > 0) result.splice(0, args.offset)
+		if (args.limit !== undefined) result.splice(Math.max(0, args.limit))
 		return result
 	}
 
